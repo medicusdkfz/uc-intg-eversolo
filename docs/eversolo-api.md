@@ -81,3 +81,18 @@ existieren also **nicht**. Tatsächlich vorhanden (status 805, Parameter fehlen)
 2. Abspielen per Deep-Link (`https://music.apple.com/de/album/…?i=…`) über `Apps/openAppByUrl`
    auf dem Eversolo, ggf. plus `sendkey` für Play.
 3. Radio (z. B. SWR1): ebenfalls über Apple-Music-Radiosender-Links oder Stream-URL – zu prüfen.
+
+## Weitere Erkenntnisse (18.12.2026, Abend)
+
+- `Apps/openAppByUrl?packageName=…&url=…` antwortet `status 200`, Apple Music kommt in den
+  Vordergrund, **der Link wird aber ignoriert** (Ansicht bleibt unverändert).
+- Offene Ports: 5555 (ADB), 7007 (Cast/Bildschirm), 9529 (Steuer-API), 9530, 9599 (Web-Steuerung).
+- **ADB (5555)**: Verbindung wird angenommen, Gerät bleibt aber „offline“; keine Freigabe-Abfrage am Display.
+- **Web-Steuerung (Port 9599, „PC-Steuerung“)**: eigene REST-API unter `/api/…` plus WebSocket `/ws`.
+  - REST: `/api/device/playback` (Status, `?command=`, `?position=`), `/api/device/playback/queue…`
+    (Liste, `play?musicId=`, `delete`, `move`, `clear`), `/api/device/volume` (`?mute=`), `/api/device/power…`,
+    `/api/device/inputnewtext?action=` (Texteingabe).
+  - WebSocket-Typen: `connect_device`, `start_screen`/`stop_screen` (H.264-Bild), `touch_event`,
+    `remote_key`, `text_input`.
+  - Damit ist Bedienung der Apple-Music-Oberfläche per Tippen/Texteingabe technisch möglich
+    (Suche eintippen), Ergebnisse sind aber nur als Videobild sichtbar.
